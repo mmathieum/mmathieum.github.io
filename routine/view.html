@@ -191,7 +191,7 @@
       var params = new URLSearchParams(window.location.search);
       var routines = {
         'morning-week': {
-          hour: 7, minute: 30, storage: 'morning', icon: '☀️', successIcon: '🚍',
+          hour: 7, minute: 30, storage: 'morning', icon: '🌅', successIcon: '🚍',
           tasks: [
             { id: 'breakfast', label: 'Breakfast', icon: '🥣' },
             { id: 'teeth', label: 'Brush teeth', icon: '🪥', dependsOn: ['breakfast'] },
@@ -200,7 +200,7 @@
           ]
         },
         'morning-weekend': {
-          hour: 9, minute: 0, storage: 'morning-weekend', icon: '☀️', successIcon: '🏞️',
+          hour: 9, minute: 0, storage: 'morning-weekend', icon: '🌅', successIcon: '🏞️',
           tasks: [
             { id: 'breakfast', label: 'Breakfast', icon: '🥣' },
             { id: 'teeth', label: 'Brush teeth', icon: '🪥', dependsOn: ['breakfast'] },
@@ -208,7 +208,7 @@
           ]
         },
         'evening': {
-          hour: 20, minute: 0, storage: 'evening', icon: '🌙', successIcon: '🌠',
+          hour: 20, minute: 0, storage: 'evening', icon: '🌄', successIcon: '🌠',
           tasks: [
             { id: 'hands', label: 'Wash hands', icon: '🧼' },
             { id: 'school-bag', label: 'Clean up school bag', icon: '🎒' },
