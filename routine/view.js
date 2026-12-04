@@ -1,6 +1,9 @@
 (async function () {
   'use strict';
 
+  var embedded = window.frameElement && window.frameElement.hasAttribute('data-routine-shell');
+  if (embedded) document.querySelector('.home').href = 'chooser.html';
+
   var params = new URLSearchParams(window.location.search);
   var routines;
   try {
@@ -20,6 +23,11 @@
   if (routineName === 'evening') {
     document.body.classList.add('evening');
     document.querySelector('meta[name="theme-color"]').content = '#171923';
+  }
+  if (embedded) {
+    window.parent.document.title = document.title;
+    window.parent.document.querySelector('meta[name="theme-color"]').content =
+      document.querySelector('meta[name="theme-color"]').content;
   }
   var tasks = document.getElementById('tasks');
   if (routine === routines['morning-week']) {
@@ -182,23 +190,26 @@
   }
   document.addEventListener('click', function (event) {
     if (event.target.closest('a')) return;
-    var el = document.documentElement;
+    var fullscreenDocument = embedded ? window.parent.document : document;
+    var el = fullscreenDocument.documentElement;
     var fs = el.requestFullscreen || el.webkitRequestFullscreen;
-    var isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+    var isFullscreen = fullscreenDocument.fullscreenElement || fullscreenDocument.webkitFullscreenElement;
     if (!event.target.closest('button')) {
       if (isFullscreen) {
-        var exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+        var exitFullscreen = fullscreenDocument.exitFullscreen || fullscreenDocument.webkitExitFullscreen;
         if (exitFullscreen) {
           try {
-            var exitPromise = exitFullscreen.call(document);
-            if (exitPromise && exitPromise.catch) exitPromise.catch(function () { /* ignore */ });
-          } catch (e) { /* ignore */ }
+            var exitPromise = exitFullscreen.call(fullscreenDocument);
+            if (exitPromise && exitPromise.catch) exitPromise.catch(function (error) { console.warn('Unable to exit fullscreen:', error); });
+          } catch (error) { console.warn('Unable to exit fullscreen:', error); }
         }
       } else if (fs) {
         try {
           var requestPromise = fs.call(el);
-          if (requestPromise && requestPromise.catch) requestPromise.catch(function () { /* ignore */ });
-        } catch (e) { /* ignore */ }
+          if (requestPromise && requestPromise.catch) requestPromise.catch(function (error) { console.warn('Unable to enter fullscreen:', error); });
+        } catch (error) { console.warn('Unable to enter fullscreen:', error); }
+      } else {
+        console.warn('Fullscreen is not supported by this browser.');
       }
     }
     requestWakeLock();

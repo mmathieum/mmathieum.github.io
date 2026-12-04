@@ -17,4 +17,9 @@ development, serve the repository over HTTP (for example, run
 `python3 -m http.server` from the repository root) rather than opening it via
 `file://`.
 
+The chooser at `/routine/` and direct routine links keep their screens inside a
+fullscreen container so fullscreen stays active when switching routines or
+returning home. Tap outside the controls to enter or exit fullscreen where the
+browser supports it. The address bar retains the initially opened page.
+
 -->
