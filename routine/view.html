@@ -97,6 +97,13 @@
     }
     .task.done .icon { filter: grayscale(0.8); opacity: 0.5; }
     .task.done .check { opacity: 1; transform: scale(1); }
+    #tasks.morning-week .task {
+      width: 20vmin;
+      height: 20vmin;
+      font-size: 13vmin;
+      border-radius: 4vmin;
+    }
+    #tasks.morning-week .check { font-size: 9vmin; right: -2vmin; bottom: -2vmin; }
     body.evening #timer > circle:first-child {
       fill: #252a36;
       stroke: #d4d8e0;
@@ -182,14 +189,24 @@
       'use strict';
 
       var params = new URLSearchParams(window.location.search);
-      var morningTasks = [
-        { id: 'breakfast', label: 'Breakfast', icon: '🥣' },
-        { id: 'teeth', label: 'Brush teeth', icon: '🪥', dependsOn: ['breakfast'] },
-        { id: 'dress', label: 'Get dressed', icon: '👕' }
-      ];
       var routines = {
-        'morning-week': { hour: 7, minute: 30, storage: 'morning', icon: '☀️', successIcon: '🚍', tasks: morningTasks },
-        'morning-weekend': { hour: 9, minute: 0, storage: 'morning-weekend', icon: '☀️', successIcon: '🏞️', tasks: morningTasks },
+        'morning-week': {
+          hour: 7, minute: 30, storage: 'morning', icon: '☀️', successIcon: '🚍',
+          tasks: [
+            { id: 'breakfast', label: 'Breakfast', icon: '🥣' },
+            { id: 'teeth', label: 'Brush teeth', icon: '🪥', dependsOn: ['breakfast'] },
+            { id: 'dress', label: 'Get dressed', icon: '👕' },
+            { id: 'lunch-box', label: 'Pack lunch box', icon: '🍱' }
+          ]
+        },
+        'morning-weekend': {
+          hour: 9, minute: 0, storage: 'morning-weekend', icon: '☀️', successIcon: '🏞️',
+          tasks: [
+            { id: 'breakfast', label: 'Breakfast', icon: '🥣' },
+            { id: 'teeth', label: 'Brush teeth', icon: '🪥', dependsOn: ['breakfast'] },
+            { id: 'dress', label: 'Get dressed', icon: '👕' }
+          ]
+        },
         'evening': {
           hour: 20, minute: 0, storage: 'evening', icon: '🌙', successIcon: '🌠',
           tasks: [
@@ -200,7 +217,7 @@
             { id: 'wash', label: 'Shower or bath', icon: '🛁' },
             { id: 'teeth', label: 'Brush teeth', icon: '🪥', dependsOn: ['supper'] },
             { id: 'pajamas', label: 'Put on pajamas', icon: '👕', dependsOn: ['wash'] },
-            { id: 'bed', label: 'Go to bed', icon: '🛏️' }
+            { id: 'bed', label: 'Go to bed', icon: '🛏️', dependsOn: ['pajamas'] }
           ]
         }
       };
@@ -212,6 +229,9 @@
         document.querySelector('meta[name="theme-color"]').content = '#171923';
       }
       var tasks = document.getElementById('tasks');
+      if (routine === routines['morning-week']) {
+        tasks.classList.add('morning-week');
+      }
       if (routineName === 'evening') {
         tasks.classList.add('evening');
         document.querySelector('main').classList.add('evening');
