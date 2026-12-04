@@ -72,6 +72,11 @@
       color: inherit;
     }
     .task:active { transform: scale(0.95); }
+    .task:disabled {
+      cursor: not-allowed;
+      filter: grayscale(1);
+      opacity: 0.45;
+    }
     .task .icon { transition: filter 0.3s, opacity 0.3s; }
     .task .check {
       position: absolute;
@@ -179,7 +184,7 @@
       var params = new URLSearchParams(window.location.search);
       var morningTasks = [
         { id: 'breakfast', label: 'Breakfast', icon: '🥣' },
-        { id: 'teeth', label: 'Brush teeth', icon: '🪥' },
+        { id: 'teeth', label: 'Brush teeth', icon: '🪥', dependsOn: ['breakfast'] },
         { id: 'dress', label: 'Get dressed', icon: '👕' }
       ];
       var routines = {
@@ -191,9 +196,9 @@
             { id: 'hands', label: 'Wash hands', icon: '🧼' },
             { id: 'school-bag', label: 'Clean up school bag', icon: '🎒' },
             { id: 'lunch-box', label: 'Clean up lunch box', icon: '🍱' },
-            { id: 'supper', label: 'Eat supper', icon: '🍽️' },
+            { id: 'supper', label: 'Eat supper', icon: '🍽️', dependsOn: ['hands'] },
             { id: 'wash', label: 'Shower or bath', icon: '🛁' },
-            { id: 'teeth', label: 'Brush teeth', icon: '🪥' },
+            { id: 'teeth', label: 'Brush teeth', icon: '🪥', dependsOn: ['supper'] },
             { id: 'pajamas', label: 'Put on pajamas', icon: '👕' },
             { id: 'bed', label: 'Go to bed', icon: '🛏️' }
           ]
@@ -216,6 +221,7 @@
         button.className = 'task';
         button.type = 'button';
         button.dataset.task = task.id;
+        button.dataset.dependsOn = (task.dependsOn || []).join(' ');
         button.setAttribute('aria-label', task.label);
         button.innerHTML = '<span class="icon" aria-hidden="true"></span><span class="check" aria-hidden="true">✅</span>';
         button.querySelector('.icon').textContent = task.icon;
@@ -324,6 +330,11 @@
         var allDone = true;
         taskButtons.forEach(function (btn) {
           var done = !!state[btn.dataset.task];
+          var dependencies = btn.dataset.dependsOn ? btn.dataset.dependsOn.split(' ') : [];
+          var blocked = dependencies.some(function (dependency) {
+            return !state[dependency];
+          });
+          btn.disabled = blocked;
           btn.classList.toggle('done', done);
           btn.setAttribute('aria-pressed', done);
           if (!done) allDone = false;
@@ -354,26 +365,21 @@
         var el = document.documentElement;
         var fs = el.requestFullscreen || el.webkitRequestFullscreen;
         var isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
-        if (event.target.closest('button')) {
-          if (fs && !isFullscreen) {
+        if (!event.target.closest('button')) {
+          if (isFullscreen) {
+            var exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exitFullscreen) {
+              try {
+                var exitPromise = exitFullscreen.call(document);
+                if (exitPromise && exitPromise.catch) exitPromise.catch(function () { /* ignore */ });
+              } catch (e) { /* ignore */ }
+            }
+          } else if (fs) {
             try {
-              var p = fs.call(el);
-              if (p && p.catch) p.catch(function () { /* ignore */ });
+              var requestPromise = fs.call(el);
+              if (requestPromise && requestPromise.catch) requestPromise.catch(function () { /* ignore */ });
             } catch (e) { /* ignore */ }
           }
-        } else if (isFullscreen) {
-          var exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
-          if (exitFullscreen) {
-            try {
-              var exitPromise = exitFullscreen.call(document);
-              if (exitPromise && exitPromise.catch) exitPromise.catch(function () { /* ignore */ });
-            } catch (e) { /* ignore */ }
-          }
-        } else if (fs) {
-          try {
-            var requestPromise = fs.call(el);
-            if (requestPromise && requestPromise.catch) requestPromise.catch(function () { /* ignore */ });
-          } catch (e) { /* ignore */ }
         }
         requestWakeLock();
       });
