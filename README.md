@@ -12,4 +12,9 @@ Routine pages also accept the optional `time=HH:MM` and `minutes` query
 parameters to override the target time and the full countdown duration (default
 60 minutes), for example `/routine/view.html?routine=evening&time=20:30&minutes=90`.
 
+The chooser and viewer load their configuration from `routine/routines.json`. For local
+development, serve the repository over HTTP (for example, run
+`python3 -m http.server` from the repository root) rather than opening it via
+`file://`.
+
 -->

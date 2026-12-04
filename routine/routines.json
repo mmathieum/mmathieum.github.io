@@ -1,0 +1,32 @@
+{
+  "morning-week": {
+    "label": "Morning weekday", "hour": 7, "minute": 30, "storage": "morning", "icon": "🌅", "successIcon": "🚍",
+    "tasks": [
+      { "id": "breakfast", "label": "Breakfast", "icon": "🥣" },
+      { "id": "teeth", "label": "Brush teeth", "icon": "🪥", "dependsOn": ["breakfast"] },
+      { "id": "dress", "label": "Get dressed", "icon": "👕" },
+      { "id": "lunch-box", "label": "Pack lunch box", "icon": "🍱" }
+    ]
+  },
+  "morning-weekend": {
+    "label": "Morning weekend", "hour": 9, "minute": 0, "storage": "morning-weekend", "icon": "🌅", "successIcon": "🏞️",
+    "tasks": [
+      { "id": "breakfast", "label": "Breakfast", "icon": "🥣" },
+      { "id": "teeth", "label": "Brush teeth", "icon": "🪥", "dependsOn": ["breakfast"] },
+      { "id": "dress", "label": "Get dressed", "icon": "👕" }
+    ]
+  },
+  "evening": {
+    "label": "Evening", "hour": 20, "minute": 0, "storage": "evening", "icon": "🌄", "successIcon": "🌠",
+    "tasks": [
+      { "id": "hands", "label": "Wash hands", "icon": "🧼" },
+      { "id": "school-bag", "label": "Clean up school bag", "icon": "🎒" },
+      { "id": "lunch-box", "label": "Clean up lunch box", "icon": "🍱" },
+      { "id": "supper", "label": "Eat supper", "icon": "🍽️", "dependsOn": ["hands"] },
+      { "id": "wash", "label": "Shower or bath", "icon": "🛁" },
+      { "id": "teeth", "label": "Brush teeth", "icon": "🪥", "dependsOn": ["supper"] },
+      { "id": "pajamas", "label": "Put on pajamas", "icon": "👕", "dependsOn": ["wash"] },
+      { "id": "bed", "label": "Go to bed", "icon": "🛏️", "dependsOn": ["pajamas"] }
+    ]
+  }
+}

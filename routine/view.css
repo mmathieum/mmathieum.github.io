@@ -1,0 +1,158 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #fff8e7;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+body.evening {
+  background: #171923;
+  color: #f4f4f5;
+}
+main {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  padding: 3vmin;
+  gap: 3vmin;
+}
+#timer {
+  flex: 0 0 auto;
+  width: min(80vmin, 100vw - 37vmin);
+  height: min(80vmin, 100vw - 37vmin);
+}
+#tasks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  height: 100%;
+  gap: 3vmin;
+}
+.task {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28vmin;
+  height: 28vmin;
+  padding: 0;
+  border: 1vmin solid #f0c060;
+  border-radius: 6vmin;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 18vmin;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1vmin 2vmin rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s, background 0.3s, border-color 0.3s;
+}
+body.evening .task {
+  border-color: #68738a;
+  background: #252a36;
+  color: inherit;
+}
+.task:active { transform: scale(0.95); }
+.task:disabled {
+  cursor: not-allowed;
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.task .icon { transition: filter 0.3s, opacity 0.3s; }
+.task .check {
+  position: absolute;
+  right: -3vmin;
+  bottom: -3vmin;
+  font-size: 13vmin;
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.task.done {
+  background: #e3f7e3;
+  border-color: #4caf50;
+}
+body.evening .task.done {
+  background: #244632;
+  border-color: #58b878;
+}
+.task.done .icon { filter: grayscale(0.8); opacity: 0.5; }
+.task.done .check { opacity: 1; transform: scale(1); }
+#tasks.morning-week .task {
+  width: 20vmin;
+  height: 20vmin;
+  font-size: 13vmin;
+  border-radius: 4vmin;
+}
+#tasks.morning-week .check { font-size: 9vmin; right: -2vmin; bottom: -2vmin; }
+body.evening #timer > circle:first-child {
+  fill: #252a36;
+  stroke: #d4d8e0;
+}
+body.evening #ticks { stroke: #d4d8e0; }
+body.evening #hour-hand,
+body.evening #minute-hand { stroke: #d4d8e0; }
+body.evening #timer > circle:last-child { fill: #d4d8e0; }
+#tasks.evening {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2vmin;
+  height: auto;
+}
+#tasks.evening .task {
+  width: 20vmin;
+  height: 20vmin;
+  font-size: 11vmin;
+  border-radius: 4vmin;
+}
+#tasks.evening .check { font-size: 8vmin; right: -2vmin; bottom: -2vmin; }
+main.evening #timer {
+  width: min(80vmin, 100vw - 51vmin);
+  height: min(80vmin, 100vw - 51vmin);
+}
+.home {
+  position: fixed;
+  top: 1vmin;
+  left: 1vmin;
+  z-index: 1;
+  font-size: 5vmin;
+  line-height: 1;
+  text-decoration: none;
+}
+#party {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40vmin;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.5s, transform 0.5s;
+}
+#party.show { opacity: 1; transform: scale(1); animation: bounce 1s ease-in-out infinite alternate; }
+@keyframes bounce { to { transform: scale(1.1) rotate(8deg); } }
+#timeup { opacity: 0; transition: opacity 0.5s; }
+#timeup.show { opacity: 1; animation: pulse 1s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: 0.4; } }
+@media (orientation: portrait) {
+  main { flex-direction: column; }
+  #timer { width: 70vmin; height: 70vmin; }
+  #tasks { flex-direction: row; height: auto; width: 100%; }
+  main.evening #timer { width: 60vmin; height: 60vmin; }
+  #tasks.evening { grid-template-columns: repeat(4, 1fr); width: auto; }
+  #tasks.evening .task {
+    width: min(19vmin, (100dvh - 71vmin) / 2);
+    height: min(19vmin, (100dvh - 71vmin) / 2);
+    font-size: min(11vmin, (100dvh - 71vmin) / 3.5);
+  }
+}
