@@ -188,10 +188,10 @@
         { id: 'dress', label: 'Get dressed', icon: '👕' }
       ];
       var routines = {
-        'morning-week': { hour: 7, minute: 30, storage: 'morning', icon: '☀️', tasks: morningTasks },
-        'morning-weekend': { hour: 9, minute: 0, storage: 'morning-weekend', icon: '☀️', tasks: morningTasks },
+        'morning-week': { hour: 7, minute: 30, storage: 'morning', icon: '☀️', successIcon: '🚍', tasks: morningTasks },
+        'morning-weekend': { hour: 9, minute: 0, storage: 'morning-weekend', icon: '☀️', successIcon: '🏞️', tasks: morningTasks },
         'evening': {
-          hour: 20, minute: 0, storage: 'evening', icon: '🌙',
+          hour: 20, minute: 0, storage: 'evening', icon: '🌙', successIcon: '🌠',
           tasks: [
             { id: 'hands', label: 'Wash hands', icon: '🧼' },
             { id: 'school-bag', label: 'Clean up school bag', icon: '🎒' },
@@ -199,7 +199,7 @@
             { id: 'supper', label: 'Eat supper', icon: '🍽️', dependsOn: ['hands'] },
             { id: 'wash', label: 'Shower or bath', icon: '🛁' },
             { id: 'teeth', label: 'Brush teeth', icon: '🪥', dependsOn: ['supper'] },
-            { id: 'pajamas', label: 'Put on pajamas', icon: '👕' },
+            { id: 'pajamas', label: 'Put on pajamas', icon: '👕', dependsOn: ['wash'] },
             { id: 'bed', label: 'Go to bed', icon: '🛏️' }
           ]
         }
@@ -243,6 +243,7 @@
       var hourHand = document.getElementById('hour-hand');
       var minuteHand = document.getElementById('minute-hand');
       var party = document.getElementById('party');
+      party.textContent = routine.successIcon;
       var taskButtons = Array.prototype.slice.call(document.querySelectorAll('.task'));
 
       // Clock-face ticks (12 positions).
@@ -328,17 +329,23 @@
 
       function render() {
         var allDone = true;
+        var stateChanged = false;
         taskButtons.forEach(function (btn) {
-          var done = !!state[btn.dataset.task];
           var dependencies = btn.dataset.dependsOn ? btn.dataset.dependsOn.split(' ') : [];
           var blocked = dependencies.some(function (dependency) {
             return !state[dependency];
           });
+          if (blocked && state[btn.dataset.task]) {
+            state[btn.dataset.task] = false;
+            stateChanged = true;
+          }
+          var done = !!state[btn.dataset.task];
           btn.disabled = blocked;
           btn.classList.toggle('done', done);
           btn.setAttribute('aria-pressed', done);
           if (!done) allDone = false;
         });
+        if (stateChanged) saveState(state);
         party.classList.toggle('show', allDone);
       }
 
