@@ -34,8 +34,8 @@
     }
     #timer {
       flex: 0 0 auto;
-      width: 80vmin;
-      height: 80vmin;
+      width: min(80vmin, 100vw - 37vmin);
+      height: min(80vmin, 100vw - 37vmin);
     }
     #tasks {
       display: flex;
@@ -79,6 +79,32 @@
     }
     .task.done .icon { filter: grayscale(0.8); opacity: 0.5; }
     .task.done .check { opacity: 1; transform: scale(1); }
+    #tasks.evening {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2vmin;
+      height: auto;
+    }
+    #tasks.evening .task {
+      width: 20vmin;
+      height: 20vmin;
+      font-size: 11vmin;
+      border-radius: 4vmin;
+    }
+    #tasks.evening .check { font-size: 8vmin; right: -2vmin; bottom: -2vmin; }
+    main.evening #timer {
+      width: min(80vmin, 100vw - 51vmin);
+      height: min(80vmin, 100vw - 51vmin);
+    }
+    .home {
+      position: fixed;
+      top: 1vmin;
+      left: 1vmin;
+      z-index: 1;
+      font-size: 5vmin;
+      line-height: 1;
+      text-decoration: none;
+    }
     #party {
       position: fixed;
       inset: 0;
@@ -100,10 +126,18 @@
       main { flex-direction: column; }
       #timer { width: 70vmin; height: 70vmin; }
       #tasks { flex-direction: row; height: auto; width: 100%; }
+      main.evening #timer { width: 60vmin; height: 60vmin; }
+      #tasks.evening { grid-template-columns: repeat(4, 1fr); width: auto; }
+      #tasks.evening .task {
+        width: min(19vmin, (100dvh - 71vmin) / 2);
+        height: min(19vmin, (100dvh - 71vmin) / 2);
+        font-size: min(11vmin, (100dvh - 71vmin) / 3.5);
+      }
     }
   </style>
 </head>
 <body>
+  <a class="home" href="index.html" aria-label="Choose a routine">🏠</a>
   <main>
     <svg id="timer" viewBox="0 0 200 200" aria-hidden="true">
       <circle cx="100" cy="100" r="96" fill="#ffffff" stroke="#333" stroke-width="4"/>
@@ -112,22 +146,59 @@
       <circle cx="100" cy="100" r="8" fill="#333"/>
       <text id="timeup" x="100" y="100" text-anchor="middle" dominant-baseline="central" font-size="90">⏰</text>
     </svg>
-    <div id="tasks">
-      <button class="task" data-task="breakfast" aria-label="breakfast"><span class="icon">🥣</span><span class="check">✅</span></button>
-      <button class="task" data-task="teeth" aria-label="teeth"><span class="icon">🪥</span><span class="check">✅</span></button>
-      <button class="task" data-task="dress" aria-label="dress"><span class="icon">👕</span><span class="check">✅</span></button>
-    </div>
+    <div id="tasks"></div>
   </main>
   <div id="party" aria-hidden="true">🎉</div>
   <script>
     (function () {
       'use strict';
 
-      // Optional URL overrides, e.g. ?time=07:30&minutes=60
       var params = new URLSearchParams(window.location.search);
+      var morningTasks = [
+        { id: 'breakfast', label: 'Breakfast', icon: '🥣' },
+        { id: 'teeth', label: 'Brush teeth', icon: '🪥' },
+        { id: 'dress', label: 'Get dressed', icon: '👕' }
+      ];
+      var routines = {
+        'morning-week': { hour: 7, minute: 30, storage: 'morning', icon: '☀️', tasks: morningTasks },
+        'morning-weekend': { hour: 9, minute: 0, storage: 'morning-weekend', icon: '☀️', tasks: morningTasks },
+        'evening': {
+          hour: 20, minute: 0, storage: 'evening', icon: '🌙',
+          tasks: [
+            { id: 'hands', label: 'Wash hands', icon: '🧼' },
+            { id: 'school-bag', label: 'Clean up school bag', icon: '🎒' },
+            { id: 'lunch-box', label: 'Clean up lunch box', icon: '🍱' },
+            { id: 'supper', label: 'Eat supper', icon: '🍽️' },
+            { id: 'wash', label: 'Shower or bath', icon: '🛁' },
+            { id: 'teeth', label: 'Brush teeth', icon: '🪥' },
+            { id: 'pajamas', label: 'Put on pajamas', icon: '👕' },
+            { id: 'bed', label: 'Go to bed', icon: '🛏️' }
+          ]
+        }
+      };
+      var routineName = params.get('routine') || 'morning-week';
+      var routine = Object.prototype.hasOwnProperty.call(routines, routineName) ? routines[routineName] : routines['morning-week'];
+      document.title = routine.icon;
+      var tasks = document.getElementById('tasks');
+      if (routineName === 'evening') {
+        tasks.classList.add('evening');
+        document.querySelector('main').classList.add('evening');
+      }
+      routine.tasks.forEach(function (task) {
+        var button = document.createElement('button');
+        button.className = 'task';
+        button.type = 'button';
+        button.dataset.task = task.id;
+        button.setAttribute('aria-label', task.label);
+        button.innerHTML = '<span class="icon" aria-hidden="true"></span><span class="check" aria-hidden="true">✅</span>';
+        button.querySelector('.icon').textContent = task.icon;
+        tasks.appendChild(button);
+      });
+
+      // Optional URL overrides, e.g. ?time=07:30&minutes=60
       var timeParam = /^(\d{1,2}):(\d{2})$/.exec(params.get('time') || '');
-      var TARGET_HOUR = timeParam ? Math.min(23, parseInt(timeParam[1], 10)) : 7;
-      var TARGET_MINUTE = timeParam ? Math.min(59, parseInt(timeParam[2], 10)) : 30;
+      var TARGET_HOUR = timeParam ? Math.min(23, parseInt(timeParam[1], 10)) : routine.hour;
+      var TARGET_MINUTE = timeParam ? Math.min(59, parseInt(timeParam[2], 10)) : routine.minute;
       var minutesParam = parseInt(params.get('minutes'), 10);
       var FULL_MINUTES = minutesParam > 0 && minutesParam <= 720 ? minutesParam : 60;
       var FULL_MS = FULL_MINUTES * 60 * 1000;
@@ -184,10 +255,10 @@
         timeUp.classList.toggle('show', remainingMs <= 0);
       }
 
-      // Task state, persisted per day so a refresh keeps progress and each morning starts fresh.
+      // Task state is separate for each routine and day.
       function todayKey() {
         var d = new Date();
-        return 'morning-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+        return routine.storage + '-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
       }
 
       function loadState() {
@@ -212,6 +283,7 @@
         taskButtons.forEach(function (btn) {
           var done = !!state[btn.dataset.task];
           btn.classList.toggle('done', done);
+          btn.setAttribute('aria-pressed', done);
           if (!done) allDone = false;
         });
         party.classList.toggle('show', allDone);
@@ -235,7 +307,8 @@
           }).catch(function () { /* ignore */ });
         }
       }
-      document.addEventListener('click', function () {
+      document.addEventListener('click', function (event) {
+        if (event.target.closest('a')) return;
         var el = document.documentElement;
         var fs = el.requestFullscreen || el.webkitRequestFullscreen;
         if (fs && !(document.fullscreenElement || document.webkitFullscreenElement)) {
