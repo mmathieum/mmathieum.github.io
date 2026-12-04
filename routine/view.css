@@ -118,14 +118,44 @@ main.evening #timer {
   width: min(80vmin, 100vw - 51vmin);
   height: min(80vmin, 100vw - 51vmin);
 }
-.home {
+.home,
+.popup-button:not([hidden]) {
   position: fixed;
   top: 1vmin;
-  left: 1vmin;
   z-index: 1;
-  font-size: 5vmin;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max(5vmin, 44px);
+  height: max(5vmin, 44px);
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: max(5vmin, 20px);
   line-height: 1;
+}
+.home {
+  left: 1vmin;
   text-decoration: none;
+}
+.popup-button {
+  right: 1vmin;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.popup-error {
+  position: fixed;
+  top: max(7vmin, 50px);
+  right: 1vmin;
+  z-index: 2;
+  max-width: min(80vw, 260px);
+  padding: 8px;
+  border: 1px solid #f0c060;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font: 14px sans-serif;
 }
 #party {
   position: fixed;

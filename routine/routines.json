@@ -1,6 +1,11 @@
 {
   "morning-week": {
     "label": "Morning weekday", "hour": 7, "minute": 30, "storage": "morning", "icon": "🌅", "successIcon": "🚍",
+    "popup": {
+      "label": "Open school weather",
+      "icon": "🌤️",
+      "url": "https://www.meteomedia.com/fr/ecole/ca/quebec/ecole-au-fil-de-leau/actuelle#poi-component"
+    },
     "tasks": [
       { "id": "breakfast", "label": "Breakfast", "icon": "🥣" },
       { "id": "teeth", "label": "Brush teeth", "icon": "🪥", "dependsOn": ["breakfast"] },

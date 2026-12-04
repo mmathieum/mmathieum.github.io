@@ -22,4 +22,10 @@ fullscreen container so fullscreen stays active when switching routines or
 returning home. Tap outside the controls to enter or exit fullscreen where the
 browser supports it. The address bar retains the initially opened page.
 
+Any routine can specify a `popup` object in `routine/routines.json` with `label`,
+`icon`, and `url` properties to display a button that opens a small browser
+popup. The weekday morning routine uses this for the school MétéoMédia page,
+which cannot be embedded because MétéoMédia prohibits framing. Browsers may
+instead open a tab or block popups.
+
 -->

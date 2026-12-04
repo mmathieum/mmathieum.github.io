@@ -33,6 +33,25 @@
   if (routine === routines['morning-week']) {
     tasks.classList.add('morning-week');
   }
+  if (routine.popup) {
+    var popupButton = document.querySelector('.popup-button');
+    var popupError = document.querySelector('.popup-error');
+    var popupLink = popupError.querySelector('a');
+    popupButton.textContent = routine.popup.icon;
+    popupButton.setAttribute('aria-label', routine.popup.label);
+    popupLink.href = routine.popup.url;
+    popupLink.textContent = routine.popup.label + ' in a new tab';
+    popupButton.hidden = false;
+    popupButton.addEventListener('click', function () {
+      var popup = window.open(popupLink.href, '_blank', 'popup,width=400,height=760');
+      if (popup) {
+        popup.opener = null;
+        popupError.hidden = true;
+      } else {
+        popupError.hidden = false;
+      }
+    });
+  }
   if (routineName === 'evening') {
     tasks.classList.add('evening');
     document.querySelector('main').classList.add('evening');
