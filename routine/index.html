@@ -47,5 +47,16 @@
     <a href="view.html?routine=morning-weekend" aria-label="Morning weekend">☀️🏠</a>
     <a href="view.html?routine=evening" aria-label="Evening">🌙🛏️</a>
   </main>
+  <script>
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("a")) return;
+
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else {
+        document.documentElement.requestFullscreen();
+      }
+    });
+  </script>
 </body>
 </html>

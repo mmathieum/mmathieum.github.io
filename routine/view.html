@@ -334,10 +334,26 @@
         if (event.target.closest('a')) return;
         var el = document.documentElement;
         var fs = el.requestFullscreen || el.webkitRequestFullscreen;
-        if (fs && !(document.fullscreenElement || document.webkitFullscreenElement)) {
+        var isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+        if (event.target.closest('button')) {
+          if (fs && !isFullscreen) {
+            try {
+              var p = fs.call(el);
+              if (p && p.catch) p.catch(function () { /* ignore */ });
+            } catch (e) { /* ignore */ }
+          }
+        } else if (isFullscreen) {
+          var exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exitFullscreen) {
+            try {
+              var exitPromise = exitFullscreen.call(document);
+              if (exitPromise && exitPromise.catch) exitPromise.catch(function () { /* ignore */ });
+            } catch (e) { /* ignore */ }
+          }
+        } else if (fs) {
           try {
-            var p = fs.call(el);
-            if (p && p.catch) p.catch(function () { /* ignore */ });
+            var requestPromise = fs.call(el);
+            if (requestPromise && requestPromise.catch) requestPromise.catch(function () { /* ignore */ });
           } catch (e) { /* ignore */ }
         }
         requestWakeLock();
